@@ -22,7 +22,7 @@
 
 [txiki.js](https://github.com/bfren/txikijs) – Statically-linked and tiny [txiki.js](https://txikijs.org) binary built for use in Docker images.
 
-[Docker Ecosystem](https://github.com/bfren/docker) – series of [Docker](https://www.docker.com) images, including [Alpine](https://alpinelinux.org) and [Debian](https://debian.org) base images using the S6 Overlay.
+[Docker Ecosystem](https://github.com/bfren/docker) – series of [Docker](https://www.docker.com) images, including [Alpine](https://alpinelinux.org) and [Debian](https://debian.org) base images using the [S6 Overlay](https://github.com/just-containers/s6-overlay).
 
 [Figlet](https://github.com/bfren/figlet) – [Figlet](https://www.figlet.org/) as a static binary for use in my Docker ecosystem.
 
