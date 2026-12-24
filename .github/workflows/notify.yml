@@ -1,0 +1,83 @@
+name: Notify
+
+# Reusable workflow: send the result of a workflow to the 'ci' topic on ntfy.bfren.dev (#1).
+#
+#   The topic is not an input, so that CI can never post to 'alerts', which is for serious problems such as a service
+#   being down. The github context and GITHUB_* variables are the calling workflow's.
+
+on:
+  workflow_call:
+    inputs:
+      name:
+        description: Project name used in the notification, e.g. Wrap
+        type: string
+        required: true
+      results:
+        description: JSON list of the result of each job this notification is about - pass toJSON(needs.*.result)
+        type: string
+        required: true
+      success-message:
+        description: Message sent when nothing failed
+        type: string
+        default: Publish Succeeded
+      failure-message:
+        description: Message sent when something failed or was cancelled
+        type: string
+        default: Publish Failed
+    secrets:
+      NTFY_TOKEN:
+        description: Access token that can write to the 'ci' topic - without it, nothing is sent
+        required: false # Dependabot pull requests can't read it, and must not fail
+
+jobs:
+  ntfy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+    -
+      name: Send
+      env:
+        NTFY_TOKEN: ${{ secrets.NTFY_TOKEN }}
+        NAME: ${{ inputs.name }}
+        # a cancelled job counts as failed, so a release stopped part-way is not reported as a success
+        FAILED: ${{ contains(fromJSON(inputs.results), 'failure') || contains(fromJSON(inputs.results), 'cancelled') }}
+        SUCCESS_MESSAGE: ${{ inputs.success-message }}
+        FAILURE_MESSAGE: ${{ inputs.failure-message }}
+      run: |
+        if [ -z "$NTFY_TOKEN" ]; then
+          echo "::warning::No notification was sent, because NTFY_TOKEN is not set."
+          exit 0
+        fi
+
+        # ntfy has no colours, but turns these tags into a tick or a cross; priority 2 is silent, and 4 is high
+        if [ "$FAILED" = true ]; then
+          result=failure message=$FAILURE_MESSAGE tag=x priority=4
+        else
+          result=success message=$SUCCESS_MESSAGE tag=white_check_mark priority=2
+        fi
+
+        # a pull request's own ref is its merge, e.g. 144/merge, so show its branch
+        jq -n \
+          --arg title "$NAME: $result" \
+          --arg message "$message" \
+          --arg tag "$tag" \
+          --argjson priority "$priority" \
+          --arg repo "$GITHUB_REPOSITORY" \
+          --arg ref "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" \
+          --arg event "$GITHUB_EVENT_NAME" \
+          --arg click "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+          '{
+            topic: "ci",
+            title: $title,
+            message: "\($message)\nRepo: \($repo)\nRef: \($ref)\nEvent: \($event)",
+            tags: [$tag],
+            priority: $priority,
+            click: $click
+          }' |
+          curl --silent --show-error --fail-with-body --max-time 10 --retry 3 --retry-connrefused \
+            --header "Authorization: Bearer $NTFY_TOKEN" \
+            --header "Content-Type: application/json" \
+            --data-binary @- \
+            https://ntfy.bfren.dev/ # JSON goes to the root, not to the topic
+      shell: bash

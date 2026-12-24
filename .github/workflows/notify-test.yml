@@ -1,0 +1,20 @@
+name: Test notification
+
+on:
+  workflow_dispatch:
+    inputs:
+      result:
+        description: Result to send
+        type: choice
+        options: [success, failure, cancelled]
+        default: success
+
+jobs:
+  notify:
+    uses: ./.github/workflows/notify.yml
+    with:
+      name: Notify test
+      results: '["success", "${{ inputs.result }}"]'
+      success-message: This is a test success
+      failure-message: This is a test failure
+    secrets: inherit
