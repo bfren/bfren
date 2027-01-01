@@ -2,19 +2,23 @@
 
 ## .NET Libraries
 
-[Jeebs](https://github.com/bfren/jeebs) – rapid application development, including a [WordPress](https://wordpress.org) wrapper.
-
 [Rnd](https://github.com/bfren/rnd) – contains C# random generators, supporting numbers, strings, DateTime, and Guid. ([Nuget](https://www.nuget.org/packages/rnd/))
 
-[Wrap](https://github.com/bfren/wrap) – Either, Maybe, Result and Id monads with support for LINQ, async, and method chaining. ([Nuget](https://www.nuget.org/packages/wrap/))
+[Wrap](https://github.com/bfren/wrap) – functional monads (Maybe, Result and typed IDs) with support for LINQ, async, and method chaining. ([Nuget](https://www.nuget.org/packages/wrap/))
 
-[Rqlite](https://github.com/bfren/rqlite) – client for data access using [Rqlite](https://rqlite.io). ([Nuget](https://www.nuget.org/packages/rqlite/))
+[Rqlite](https://github.com/bfren/rqlite) – unofficial client for data access using [Rqlite](https://rqlite.io). ([Nuget](https://www.nuget.org/packages/rqlite/))
+
+[Merlin](https://github.com/bfren/merlin) – small, AOT-safe web framework where every handler returns a Result, built on Wrap. ([Nuget](https://www.nuget.org/packages/merlin/))
+
+[Jeebs](https://github.com/bfren/jeebs) – rapid application development, including a [WordPress](https://wordpress.org) wrapper. ([Nuget](https://www.nuget.org/packages/jeebs/))
 
 ## Applications
 
 [Obadiah](https://github.com/bfren/obadiah) – consumes [Church Suite](https://churchsuite.com) rotas and address book to create various calendar feeds, written in PHP. ([Docker](https://hub.docker.com/r/bfren/ccf))
 
 [Mileage](https://github.com/bfren/mileage) – simple mileage tracker for expense claims and receipts, written in C#. ([Docker](https://hub.docker.com/r/bfren/mileage))
+
+[Rivendell](https://github.com/bfren/rivendell) – self-host your DNS safely at home, and publish it to public nameservers, written in C#. ([Docker](https://quay.io/repository/bfren/rivendell))
 
 ## Others
 
